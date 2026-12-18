@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samsung Galaxy S22 Ultra — Mô Phỏng Nhiệt Độ, FPS & Quá Tải</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --panel: #101726;
+      --panel-2: #151f33;
+      --border: #22314f;
+      --text: #e6eefc;
+      --muted: #8ea3c7;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --pink: #ec4899;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #13203b 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 22px;
+      background: rgba(16, 23, 38, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    button:hover { border-color: var(--cyan); background: #1c2942; }
+    button.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+    button.danger:hover { background: rgba(239, 68, 68, 0.3); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px minmax(340px, 1fr) 360px;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1560px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    @media (max-width: 1200px) {
+      .workspace { grid-template-columns: 310px 1fr; }
+      .telemetry-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    }
+    @media (max-width: 820px) {
+      .workspace { grid-template-columns: 1fr; }
+      .telemetry-col { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: rgba(16, 23, 38, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card + .card { margin-top: 14px; }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--cyan);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Preset Grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .preset-btn span { font-size: 12px; font-weight: 700; }
+    .preset-btn small { font-size: 10.5px; color: var(--muted); font-weight: 400; }
+    .preset-btn.active small { color: #dbeafe; }
+
+    /* Controls */
+    .control-group {
+      margin-bottom: 13px;
+    }
+    .control-group:last-child { margin-bottom: 0; }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+    }
+    .control-header strong { color: var(--cyan); font-variant-numeric: tabular-nums; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .seg-row {
+      display: flex;
+      gap: 6px;
+    }
+    .seg-row button { flex: 1; padding: 6px 4px; font-size: 12px; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(34, 49, 79, 0.6);
+      font-size: 12.5px;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+
+    .toggle-desc { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 23px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #243352;
+      border-radius: 23px;
+      transition: 0.2s;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 17px;
+      width: 17px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    input:checked + .slider { background: #0284c7; }
+    input:checked + .slider:before { transform: translateX(19px); }
+
+    /* Center Phone Stage */
+    .stage-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .view-tabs {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .view-tabs button { flex: 1; min-width: 110px; }
+
+    .phone-stage-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 100%;
+      padding: 8px 0 4px;
+    }
+
+    .phone-canvas-wrap {
+      position: relative;
+      border-radius: 24px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255,255,255,0.08);
+      transition: box-shadow 0.3s ease;
+    }
+
+    .phone-canvas-wrap.overheating {
+      box-shadow: 0 0 45px rgba(239, 68, 68, 0.55), 0 0 0 2px rgba(239, 68, 68, 0.7);
+      animation: heatShake 0.25s infinite;
+    }
+
+    @keyframes heatShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(0.8px, -0.5px); }
+      75% { transform: translate(-0.8px, 0.5px); }
+    }
+
+    #phoneCanvas {
+      display: block;
+      border-radius: 24px;
+      cursor: crosshair;
+      background: #0a0e18;
+    }
+
+    /* Thermal Legend Bar */
+    .thermal-scale {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    .scale-bar {
+      width: 14px;
+      height: 360px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: linear-gradient(
+        to top,
+        #0b0d3d 0%,
+        #3b0f70 18%,
+        #8c2981 36%,
+        #de4968 54%,
+        #fe9f6d 74%,
+        #fcfdbf 92%,
+        #ffffff 100%
+      );
+    }
+
+    .probe-bar {
+      margin-top: 12px;
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stage-options {
+      display: flex;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .stage-options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Telemetry Metrics */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+    }
+
+    .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .meter-bar {
+      height: 6px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    #chartCanvas {
+      width: 100%;
+      height: 175px;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* Overload Effects Badges */
+    .effects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .effect-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(21, 31, 51, 0.7);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+
+    .effect-item.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+
+    .effect-item.crit {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.75);
+      color: #fecaca;
+      font-weight: 600;
+    }
+
+    .pill {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.08);
+      font-weight: 700;
+    }
+
+    /* Event Log */
+    .log-box {
+      max-height: 145px;
+      overflow-y: auto;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .log-entry { margin-bottom: 3px; }
+    .log-time { color: #64748b; margin-right: 6px; }
+    .log-info { color: #93c5fd; }
+    .log-warn { color: #fbbf24; }
+    .log-crit { color: #f87171; font-weight: 700; }
+
+    /* Shutdown Banner inside stage */
+    .shutdown-actions {
+      display: none;
+      margin-top: 10px;
+      width: 100%;
+    }
+    .shutdown-actions.show { display: flex; gap: 8px; }
+    .shutdown-actions button { flex: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">S22 ULTRA</div>
+    <div>
+      <h1>Phòng Thí Nghiệm Nhiệt Độ, FPS & Quá Tải</h1>
+      <p>Mô phỏng khuếch tán nhiệt 2D • Vapor Chamber • GOS / Thermal Guardian • Hiệu ứng quá nhiệt</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnPause">⏸ Tạm dừng</button>
+    <button class="speed-btn active" data-speed="1">1x</button>
+    <button class="speed-btn" data-speed="2">2x</button>
+    <button class="speed-btn" data-speed="5">5x Nhanh</button>
+    <button id="btnReset" class="danger">❄️ Làm nguội & Reset</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT COLUMN: CONTROLS -->
+  <section>
+    <div class="card">
+      <div class="card-title">
+        <span>1. Tác vụ mô phỏng (Workload)</span>
+        <span id="powerBadge" style="color:#fbbf24; font-size:12px;">1.2 W</span>
+      </div>
+      <div class="preset-grid" id="presetGrid">
+        <button class="preset-btn" data-preset="idle">
+          <span>💤 Chờ (Idle)</span>
+          <small>~1.2W • 24Hz LTPO</small>
+        </button>
+        <button class="preset-btn" data-preset="youtube">
+          <span>📺 YouTube 4K HDR</span>
+          <small>~3.4W • Giải mã video</small>
+        </button>
+        <button class="preset-btn" data-preset="camera8k">
+          <span>🎥 Quay 8K / 108MP</span>
+          <small>~7.2W • Nóng cụm Cam</small>
+        </button>
+        <button class="preset-btn active" data-preset="genshin">
+          <span>⚔️ Genshin Max 60</span>
+          <small>~9.0W • Nặng GPU/CPU</small>
+        </button>
+        <button class="preset-btn" data-preset="stress">
+          <span>🔥 3DMark Stress</span>
+          <small>~11.2W • 100% GPU</small>
+        </button>
+        <button class="preset-btn" data-preset="overload">
+          <span>☢️ Burn-in Quá tải</span>
+          <small>~14.0W • Kịch trần</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. Giới hạn Nhiệt độ & FPS</div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Vi xử lý (SoC 4nm)</span>
+        </div>
+        <div class="seg-row" id="socRow">
+          <button class="active" data-soc="sd8g1">Snapdragon 8 Gen 1</button>
+          <button data-soc="exynos2200">Exynos 2200</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Ngưỡng bóp xung (Thermal Limit)</span>
+          <strong id="limitVal">43.0 °C</strong>
+        </div>
+        <input type="range" id="limitSlider" min="37" max="53" step="0.5" value="43" />
+        <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted); margin-top:3px;">
+          <span>37°C (Mát)</span>
+          <span>43°C (Mặc định)</span>
+          <span>53°C (Nguy hiểm)</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>FPS Mục tiêu (Target FPS)</span>
+          <strong id="targetFpsVal">60 FPS</strong>
+        </div>
+        <div class="seg-row" id="fpsRow">
+          <button data-fps="30">30</button>
+          <button class="active" data-fps="60">60</button>
+          <button data-fps="90">90</button>
+          <button data-fps="120">120</button>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <span>Bật GOS (Game Optimizing Service)</span>
+          <span class="toggle-desc">Giới hạn hiệu năng sớm từ ~40.5°C để giữ mát lưng máy</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleGos" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <span>Bảo vệ ngắt khẩn cấp (>54°C)</span>
+          <span class="toggle-desc">Tắt nguồn bảo vệ phần cứng khi vượt ngưỡng cực hạn</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleShutdown" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. Môi trường & Tản nhiệt</div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Nhiệt độ phòng (Ambient)</span>
+          <strong id="ambientVal">27 °C</strong>
+        </div>
+        <input type="range" id="ambientSlider" min="16" max="40" step="1" value="27" />
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <span>⚡ Vừa dùng vừa sạc nhanh 45W</span>
+          <span class="toggle-desc">Tăng nhiệt trực tiếp tại IC sạc & khối Pin 5000mAh</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleCharge" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <span>❄️ Gắn quạt sò lạnh Peltier</span>
+          <span class="toggle-desc">Hút nhiệt chủ động ở mặt lưng trung tâm/SoC</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleCooler" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <span>🛡️ Đeo ốp lưng dày chống sốc</span>
+          <span class="toggle-desc">Giảm ~38% khả năng thoát nhiệt ra không khí</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleCase" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- CENTER COLUMN: INTERACTIVE PHONE -->
+  <section class="card stage-card">
+    <div class="view-tabs" id="viewTabs">
+      <button class="active" data-view="thermal">🌡️ Bản đồ nhiệt FLIR</button>
+      <button data-view="xray">🔬 X-Ray & Luồng nhiệt</button>
+      <button data-view="screen">📱 Màn hình AMOLED (FPS)</button>
+    </div>
+
+    <div class="phone-stage-wrap">
+      <div class="phone-canvas-wrap" id="phoneWrap">
+        <canvas id="phoneCanvas" width="300" height="610"></canvas>
+      </div>
+      <div class="thermal-scale" id="thermalScale">
+        <span>58°C</span>
+        <div class="scale-bar"></div>
+        <span>20°C</span>
+      </div>
+    </div>
+
+    <div class="stage-options">
+      <label><input type="checkbox" id="chkFlow" checked /> Hiển thị luồng nhiệt động</label>
+      <label><input type="checkbox" id="chkVectors" checked /> Mũi tên hướng truyền nhiệt</label>
+      <label><input type="checkbox" id="chkLabels" checked /> Nhãn linh kiện</label>
+    </div>
+
+    <div class="probe-bar">
+      <div>
+        🎯 <strong>Đầu dò nhiệt:</strong> <span id="probeZone">Di chuột lên điện thoại để đo từng vị trí</span>
+      </div>
+      <strong id="probeTemp" style="color:var(--amber);">--.- °C</strong>
+    </div>
+
+    <div class="shutdown-actions" id="shutdownActions">
+      <button id="btnPowerOn" class="active">⚡ Khởi động lại sau khi nguội</button>
+      <button id="btnForceCool" class="danger">❄️ Làm mát nhanh ngay</button>
+    </div>
+  </section>
+
+  <!-- RIGHT COLUMN: TELEMETRY & OVERLOAD -->
+  <section class="telemetry-col">
+    <div class="card">
+      <div class="card-title">
+        <span>Thông số Thời gian thực</span>
+        <span id="simClock" style="color:var(--muted); font-size:11.5px;">00:00</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Nhiệt độ Vỏ (Đỉnh)</div>
+          <div class="kpi-value" id="kpiSkin" style="color:var(--amber);">27.0°C</div>
+          <div class="kpi-sub">Trung bình lưng: <span id="kpiAvg">27.0°C</span></div>
+          <div class="meter-bar"><div class="meter-fill" id="barSkin"></div></div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-label">Nhiệt độ Chip SoC</div>
+          <div class="kpi-value" id="kpiSoc" style="color:var(--pink);">31.0°C</div>
+          <div class="kpi-sub">Pin: <span id="kpiBatTemp">27.0°C</span></div>
+          <div class="meter-bar"><div class="meter-fill" id="barSoc"></div></div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-label">FPS Thực tế</div>
+          <div class="kpi-value" id="kpiFps" style="color:var(--cyan);">60</div>
+          <div class="kpi-sub">Frame time: <span id="kpiMs">16.7 ms</span></div>
+          <div class="meter-bar"><div class="meter-fill" id="barFps"></div></div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-label">Hiệu năng / Xung nhịp</div>
+          <div class="kpi-value" id="kpiPerf" style="color:var(--green);">100%</div>
+          <div class="kpi-sub" id="kpiClock">CPU 3.00GHz • GPU 818MHz</div>
+          <div class="meter-bar"><div class="meter-fill" id="barPerf"></div></div>
+        </div>
+      </div>
+
+      <canvas id="chartCanvas" width="330" height="175"></canvas>
+      <div class="chart-legend">
+        <span><i class="dot" style="background:#f97316"></i>Nhiệt Vỏ (°C)</span>
+        <span><i class="dot" style="background:#ec4899"></i>SoC / 2 (°C)</span>
+        <span><i class="dot" style="background:#38bdf8"></i>FPS</span>
+        <span><i class="dot" style="background:#facc15"></i>Giới hạn</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Hiệu ứng Quá tải & Bảo vệ</div>
+      <div class="effects-list">
+        <div class="effect-item" id="effThrottle">
+          <span>🔻 Bóp xung CPU/GPU (Throttling)</span>
+          <span class="pill" id="effThrottleVal">Tắt</span>
+        </div>
+        <div class="effect-item" id="effHz">
+          <span>📺 Hạ tần số quét màn hình (LTPO)</span>
+          <span class="pill" id="effHzVal">120 Hz</span>
+        </div>
+        <div class="effect-item" id="effDim">
+          <span>🔅 Tự động giảm độ sáng AMOLED</span>
+          <span class="pill" id="effDimVal">100%</span>
+        </div>
+        <div class="effect-item" id="effStutter">
+          <span>⚡ Giật lag / Trồi sụt khung hình</span>
+          <span class="pill" id="effStutterVal">Ổn định</span>
+        </div>
+        <div class="effect-item" id="effCharge">
+          <span>🔋 Ngắt sạc nhanh bảo vệ Pin</span>
+          <span class="pill" id="effChargeVal">Không sạc</span>
+        </div>
+        <div class="effect-item" id="effCritical">
+          <span>🚨 Cảnh báo quá nhiệt / Tắt nguồn</span>
+          <span class="pill" id="effCriticalVal">An toàn</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Nhật ký Sự kiện Hệ thống</div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // =========================
+  // 1. CONSTANTS & PRESETS
+  // =========================
+  const NX = 24;
+  const NY = 48;
+  const CELL_COUNT = NX * NY;
+
+  const WORKLOADS = {
+    idle:     { name: 'Chờ (Idle)',         socW: 0.7, camW: 0.0, dispW: 0.5, demandFps: 24,  baseLoad: 0.12 },
+    youtube:  { name: 'YouTube 4K HDR',     socW: 2.3, camW: 0.0, dispW: 1.1, demandFps: 60,  baseLoad: 0.35 },
+    camera8k: { name: 'Quay Video 8K/108MP',socW: 4.6, camW: 2.0, dispW: 0.9, demandFps: 30,  baseLoad: 0.72 },
+    genshin:  { name: 'Genshin Impact Max', socW: 7.9, camW: 0.0, dispW: 1.2, demandFps: 60,  baseLoad: 0.92 },
+    stress:   { name: '3DMark Stress Test', socW: 10.1,camW: 0.0, dispW: 1.1, demandFps: 120, baseLoad: 1.00 },
+    overload: { name: 'Burn-in Quá tải',    socW: 12.8,camW: 0.6, dispW: 1.4, demandFps: 120, baseLoad: 1.00 }
+  };
+
+  const SOC_PROFILES = {
+    sd8g1:      { name: 'Snapdragon 8 Gen 1', maxCpu: 3.00, maxGpu: 818, heatMult: 1.00, perfMult: 1.00, rjc: 3.7 },
+    exynos2200: { name: 'Exynos 2200',        maxCpu: 2.80, maxGpu: 1300,heatMult: 1.06, perfMult: 0.93, rjc: 3.9 }
+  };
+
+  // =========================
+  // 2. SIMULATION STATE
+  // =========================
+  const state = {
+    running: true,
+    speed: 1,
+    view: 'thermal', // 'thermal' | 'xray' | 'screen'
+    preset: 'genshin',
+    soc: 'sd8g1',
+    thermalLimit: 43.0,
+    targetFps: 60,
+    gosEnabled: true,
+    shutdownEnabled: true,
+    ambient: 27.0,
+    charging: false,
+    cooler: false,
+    thickCase: false,
+    showFlow: true,
+    showVectors: true,
+    showLabels: true,
+
+    // Dynamic telemetry
+    simTime: 0,
+    isShutdown: false,
+    shutdownTimer: 0,
+    batteryPct: 84.0,
+    chargingPaused: false,
+
+    tSocJunction: 31.0,
+    tSkinMax: 27.0,
+    tSkinAvg: 27.0,
+    tBattery: 27.0,
+
+    throttleFactor: 1.0, // 1.0 = full speed, 0.22 = heavy throttle
+    actualFps: 60,
+    frameTimeMs: 16.7,
+    refreshHz: 120,
+    brightness: 100,
+    stutterLevel: 0,
+    totalWatts: 1.2,
+
+    // Logging edge triggers
+    lastWarnLevel: 0,
+    lastDimState: false,
+    lastChargePaused: false,
+    lastThrottleState: false,
+
+    // Pointer probe
+    hoverCell: null
+  };
+
+  // Thermal grid arrays
+  const temp = new Float32Array(CELL_COUNT);
+  const nextTemp = new Float32Array(CELL_COUNT);
+  const kCond = new Float32Array(CELL_COUNT);   // thermal conductivity
+  const cap = new Float32Array(CELL_COUNT);     // thermal capacitance
+  const zoneId = new Uint8Array(CELL_COUNT);    // component mapping
+  const gradX = new Float32Array(CELL_COUNT);
+  const gradY = new Float32Array(CELL_COUNT);
+
+  // Zones: 0=Frame, 1=Body/Graphite, 2=SoC, 3=Camera, 4=VaporChamber, 5=Battery, 6=ChargingIC, 7=SPen
+  const ZONE_NAMES = [
+    'Khung Armor Aluminum',
+    'Mặt lưng kính + Graphite',
+    'Snapdragon 8 Gen 1 / SoC',
+    'Cụm Camera 108MP & ISP',
+    'Buồng hơi (Vapor Chamber)',
+    'Khối Pin 5000mAh',
+    'IC Sạc nhanh 45W / USB-C',
+    'Khe bút S-Pen'
+  ];
+
+  // History for chart
+  const history = [];
+  const MAX_HISTORY = 140;
+  let historyAccum = 0;
+
+  // Flow particles (Luồng nhiệt)
+  const particles = [];
+  const NUM_PARTICLES = 135;
+
+  // Screen Demo animation state
+  let screenAngle = 0;
+  let screenRenderAccum = 0;
+  let hitchCountdown = 0;
+
+  // =========================
+  // 3. INITIALIZE HARDWARE MAP
+  // =========================
+  function buildHardwareGrid() {
+    for (let y = 0; y < NY; y++) {
+      for (let x = 0; x < NX; x++) {
+        const i = y * NX + x;
+        // Default: glass back + graphite spreader
+        let z = 1;
+        let k = 0.55;
+        let c = 1.05;
+
+        // Armor Aluminum Frame border
+        if (x === 0 || x === NX - 1 || y === 0 || y === NY - 1) {
+          z = 0; k = 0.85; c = 1.25;
+        }
+        // S-Pen Silo (left side, lower half - accurate to S22 Ultra rear/front mirrored layout)
+        else if (x >= 1 && x <= 3 && y >= 22 && y <= 45) {
+          z = 7; k = 0.28; c = 0.85;
+        }
+        // Camera Array (top-left on rear view)
+        else if (x >= 2 && x <= 8 && y >= 3 && y <= 16) {
+          z = 3; k = 0.48; c = 1.25;
+        }
+        // SoC Motherboard Hotspot (upper-middle right of cameras)
+        else if (x >= 11 && x <= 17 && y >= 9 && y <= 16) {
+          z = 2; k = 1.15; c = 0.72;
+        }
+        // Vapor Chamber & Copper-Graphite Bridge (conducts heat downward & outward from SoC!)
+        else if (
+          (x >= 9 && x <= 19 && y >= 7 && y <= 24) ||
+          (x >= 10 && x <= 17 && y >= 24 && y <= 31)
+        ) {
+          z = 4; k = 1.55; c = 0.95;
+        }
+        // 5000mAh Battery (large dense thermal mass)
+        else if (x >= 5 && x <= 20 && y >= 19 && y <= 39) {
+          z = 5; k = 0.42; c = 2.15;
+        }
+        // Charging IC / USB-C Bottom board
+        else if (x >= 8 && x <= 16 && y >= 41 && y <= 45) {
+          z = 6; k = 0.65; c = 1.0;
+        }
+
+        zoneId[i] = z;
+        kCond[i] = k;
+        cap[i] = c;
+      }
+    }
+  }
+
+  function resetSimulation(logMsg = true) {
+    for (let i = 0; i < CELL_COUNT; i++) {
+      temp[i] = state.ambient;
+      nextTemp[i] = state.ambient;
+      gradX[i] = 0;
+      gradY[i] = 0;
+    }
+    state.simTime = 0;
+    state.isShutdown = false;
+    state.shutdownTimer = 0;
+    state.tSocJunction = state.ambient + 2;
+    state.tSkinMax = state.ambient;
+    state.tSkinAvg = state.ambient;
+    state.tBattery = state.ambient;
+    state.throttleFactor = 1.0;
+    state.brightness = 100;
+    state.refreshHz = 120;
+    state.stutterLevel = 0;
+    state.chargingPaused = false;
+    state.lastWarnLevel = 0;
+    state.lastDimState = false;
+    state.lastChargePaused = false;
+    state.lastThrottleState = false;
+    history.length = 0;
+    initParticles();
+    document.getElementById('shutdownActions').classList.remove('show');
+    if (logMsg) {
+      document.getElementById('logBox').innerHTML = '';
+      addLog('Hệ thống đã làm nguội về ' + state.ambient.toFixed(0) + '°C. Sẵn sàng thử nghiệm.', 'info');
+    }
+  }
+
+  function initParticles() {
+    particles.length = 0;
+    for (let i = 0; i < NUM_PARTICLES; i++) {
+      particles.push(spawnParticle());
+    }
+  }
+
+  function spawnParticle() {
+    // Bias spawning near SoC & Camera & Charging zones where heat originates
+    const r = Math.random();
+    let x, y;
+    if (r < 0.65) {
+      x = 11 + Math.random() * 6;
+      y = 9 + Math.random() * 7;
+    } else if (r < 0.82 && state.charging) {
+      x = 8 + Math.random() * 8;
+      y = 28 + Math.random() * 14;
+    } else {
+      x = 2 + Math.random() * (NX - 4);
+      y = 3 + Math.random() * (NY - 6);
+    }
+    return { x, y, life: Math.random(), maxLife: 0.8 + Math.random() * 1.4 };
+  }
+
+  // =========================
+  // 4. LOGGING HELPER
+  // =========================
+  function formatClock(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = Math.floor(sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function addLog(msg, level = 'info') {
+    const box = document.getElementById('logBox');
+    const div = document.createElement('div');
+    div.className = `log-entry log-${level}`;
+    div.innerHTML = `<span class="log-time">[${formatClock(state.simTime)}]</span>${msg}`;
+    box.prepend(div);
+    while (box.children.length > 40) box.removeChild(box.lastChild);
+  }
+
+  // =========================
+  // 5. PHYSICS & THERMAL STEP
+  // =========================
+  function stepPhysics(dt) {
+    state.simTime += dt;
+
+    const wl = WORKLOADS[state.preset];
+    const socP = SOC_PROFILES[state.soc];
+
+    // If emergency thermal shutdown is active, device consumes 0W and cools down
+    if (state.isShutdown) {
+      state.throttleFactor = 0;
+      state.actualFps = 0;
+      state.frameTimeMs = 0;
+      state.brightness = 0;
+      state.totalWatts = 0;
+      state.chargingPaused = true;
+      stepHeatGrid(dt, 0, 0, 0, 0);
+      state.tSocJunction += (state.tSkinMax - state.tSocJunction) * Math.min(1, dt * 0.45);
+      return;
+    }
+
+    // 1. Determine effective thermal limit (GOS lowers threshold aggressively)
+    const effectiveLimit = state.gosEnabled
+      ? Math.min(state.thermalLimit, 40.5)
+      : state.thermalLimit;
+
+    // 2. Compute thermal pressure from skin temp & junction temp
+    const skinExcess = state.tSkinMax - effectiveLimit;
+    const junctionExcess = (state.tSocJunction - (state.gosEnabled ? 82 : 90)) * 0.25;
+    const pressure = Math.max(0, skinExcess, junctionExcess);
+
+    // Target throttle factor (1.0 -> down to 0.24)
+    const slope = state.gosEnabled ? 0.13 : 0.095;
+    const targetThrottle = Math.max(0.24, Math.min(1.0, 1.0 - pressure * slope));
+
+    // Smooth governor response
+    const rate = targetThrottle < state.throttleFactor ? 0.85 : 0.45;
+    state.throttleFactor += (targetThrottle - state.throttleFactor) * Math.min(1, dt * rate);
+
+    // 3. Auto Screen Dimming & LTPO Refresh Rate Drop
+    let targetBright = 100;
+    if (state.tSkinMax > effectiveLimit + 1.5) targetBright = 75;
+    if (state.tSkinMax > effectiveLimit + 4.0) targetBright = 52;
+    if (state.tSkinMax > effectiveLimit + 6.5) targetBright = 34;
+    state.brightness += (targetBright - state.brightness) * Math.min(1, dt * 1.4);
+
+    if (state.preset === 'idle') {
+      state.refreshHz = 24;
+    } else if (state.tSkinMax > effectiveLimit + 2.5) {
+      state.refreshHz = 60;
+    } else if (state.tSkinMax > effectiveLimit + 6.0) {
+      state.refreshHz = 48;
+    } else {
+      state.refreshHz = 120;
+    }
+
+    // 4. Charging thermal protection (pause fast charge if battery > 42.5°C or skin > 46.5°C)
+    if (state.charging) {
+      if (!state.chargingPaused && (state.tBattery > 42.5 || state.tSkinMax > 46.5)) {
+        state.chargingPaused = true;
+      } else if (state.chargingPaused && state.tBattery < 39.5 && state.tSkinMax < 43.5) {
+        state.chargingPaused = false;
+      }
+    } else {
+      state.chargingPaused = false;
+    }
+
+    // 5. Power calculation (Watts)
+    // Higher target FPS scales SoC power up slightly; throttling pulls voltage/power down
+    const fpsPowerScale = 0.72 + 0.28 * Math.min(state.targetFps, state.refreshHz) / 60;
+    // Note: in overload preset with GOS off & high limit, voltage stays high causing runaway!
+    const powerThrottle = Math.pow(state.throttleFactor, 1.35);
+    const pSoc = wl.socW * socP.heatMult * fpsPowerScale * (0.22 + 0.78 * powerThrottle);
+    const pCam = wl.camW * (0.4 + 0.6 * state.throttleFactor);
+    const pDisp = wl.dispW * (0.35 + 0.65 * (state.brightness / 100));
+    const pCharge = (state.charging && !state.chargingPaused) ? 4.2 : 0.0;
+    const pBatLoss = (pSoc + pCam + pDisp) * 0.14;
+
+    state.totalWatts = pSoc + pCam + pDisp + pCharge;
+
+    // Battery percentage update
+    const netBatW = (state.charging && !state.chargingPaused) ? (28 - (pSoc + pCam + pDisp)) : -(pSoc + pCam + pDisp);
+    state.batteryPct = Math.max(1, Math.min(100, state.batteryPct + (netBatW / 19.4) * (dt / 3600) * 100 * 12));
+
+    // 6. Diffuse heat on 2D grid
+    stepHeatGrid(dt, pSoc, pCam, pDisp, pCharge + pBatLoss);
+
+    // 7. Compute SoC Junction temp (fast response above local SoC surface)
+    const socSurfaceTemp = getZoneAvgTemp(2);
+    const targetJunction = socSurfaceTemp + pSoc * socP.rjc;
+    state.tSocJunction += (targetJunction - state.tSocJunction) * Math.min(1, dt * 1.15);
+
+    // 8. Compute Real-time FPS & Stutter
+    const capFps = Math.min(state.targetFps, state.refreshHz);
+    const rawCapability = (wl.demandFps * 1.12) * socP.perfMult * state.throttleFactor;
+    let baseFps = Math.min(capFps, Math.max(10, rawCapability));
+    if (state.preset === 'idle') baseFps = 24;
+
+    // Stutter spikes when heavily throttled or junction > 86°C
+    const stutterRisk = Math.max(0, (0.78 - state.throttleFactor) * 1.5, (state.tSocJunction - 85) / 14);
+    state.stutterLevel = Math.min(1, stutterRisk);
+
+    let jitter = (Math.random() - 0.5) * 1.5;
+    if (state.stutterLevel > 0.12 && Math.random() < state.stutterLevel * 0.55) {
+      jitter -= baseFps * (0.25 + Math.random() * 0.35) * state.stutterLevel;
+    }
+    const instantFps = Math.max(8, Math.min(capFps, baseFps + jitter));
+    state.actualFps += (instantFps - state.actualFps) * Math.min(1, dt * 5.0);
+    state.frameTimeMs = 1000 / Math.max(1, state.actualFps);
+
+    // 9. Emergency Thermal Shutdown check
+    if (state.shutdownEnabled && (state.tSkinMax >= 54.0 || state.tSocJunction >= 100.0)) {
+      state.isShutdown = true;
+      addLog('🚨 QUÁ NHIỆT CỰC HẠN (' + state.tSkinMax.toFixed(1) + '°C / SoC ' + state.tSocJunction.toFixed(0) + '°C)! Hệ thống tự ngắt nguồn bảo vệ.', 'crit');
+      document.getElementById('shutdownActions').classList.add('show');
+    }
+
+    // 10. Event logging transitions
+    checkEventLogs();
+  }
+
+  function stepHeatGrid(dt, pSoc, pCam, pDisp, pBat) {
+    // Sub-stepping for rock-solid numerical stability (CFL condition)
+    const subSteps = Math.max(2, Math.ceil(dt / 0.035));
+    const sdt = dt / subSteps;
+
+    // Convective cooling coefficient to air
+    const caseFactor = state.thickCase ? 0.62 : 1.0;
+    const hAirBase = 0.088 * caseFactor;
+
+    // Heat injection per cell in each zone
+    const qSoc = pSoc * 0.295;
+    const qCam = pCam * 0.24;
+    const qBat = pBat * 0.048;
+    const qChg = (state.charging && !state.chargingPaused) ? 0.52 : 0.0;
+    const qDisp = pDisp * 0.011;
+
+    for (let s = 0; s < subSteps; s++) {
+      for (let y = 0; y < NY; y++) {
+        for (let x = 0; x < NX; x++) {
+          const i = y * NX + x;
+          const t = temp[i];
+          const k = kCond[i];
+          const c = cap[i];
+          const z = zoneId[i];
+
+          // 4-neighbor Laplacian weighted by harmonic/avg conductivity
+          let flux = 0;
+          if (x > 0)      { const kAvg = 0.5 * (k + kCond[i - 1]);  flux += kAvg * (temp[i - 1] - t); }
+          if (x < NX - 1) { const kAvg = 0.5 * (k + kCond[i + 1]);  flux += kAvg * (temp[i + 1] - t); }
+          if (y > 0)      { const kAvg = 0.5 * (k + kCond[i - NX]); flux += kAvg * (temp[i - NX] - t); }
+          if (y < NY - 1) { const kAvg = 0.5 * (k + kCond[i + NX]); flux += kAvg * (temp[i + NX] - t); }
+
+          // Heat generation
+          let q = qDisp;
+          if (z === 2) q += qSoc;
+          else if (z === 3) q += qCam;
+          else if (z === 5) q += qBat;
+          else if (z === 6) q += qChg;
+
+          // Convective dissipation (Aluminum frame radiates slightly faster unless thick case)
+          let h = hAirBase * (z === 0 ? 1.35 : 1.0);
+          let coolSink = state.ambient;
+
+          // Peltier Cooler attached to center-upper back (x: 7..17, y: 12..25)
+          if (state.cooler && x >= 7 && x <= 17 && y >= 12 && y <= 25) {
+            const dx = (x - 12) / 5.5;
+            const dy = (y - 18.5) / 6.5;
+            const dist2 = dx * dx + dy * dy;
+            if (dist2 <= 1.0) {
+              const peltierStrength = (1.0 - dist2 * 0.5) * 0.62;
+              h += peltierStrength;
+              coolSink = Math.min(state.ambient - 11, 14);
+            }
+          }
+
+          const dT = ((flux * 0.85) + q - h * (t - coolSink)) / c;
+          nextTemp[i] = Math.max(10, Math.min(72, t + dT * sdt));
+        }
+      }
+      temp.set(nextTemp);
+    }
+
+    // Compute stats & gradients for thermal flow visualization
+    let maxT = -999, sumT = 0, batSum = 0, batCnt = 0;
+    for (let y = 0; y < NY; y++) {
+      for (let x = 0; x < NX; x++) {
+        const i = y * NX + x;
+        const t = temp[i];
+        if (t > maxT) maxT = t;
+        sumT += t;
+        if (zoneId[i] === 5) { batSum += t; batCnt++; }
+
+        // Negative temperature gradient = heat flow direction (-k * grad T)
+        const tL = x > 0 ? temp[i - 1] : t;
+        const tR = x < NX - 1 ? temp[i + 1] : t;
+        const tU = y > 0 ? temp[i - NX] : t;
+        const tD = y < NY - 1 ? temp[i + NX] : t;
+        gradX[i] = -kCond[i] * (tR - tL) * 0.5;
+        gradY[i] = -kCond[i] * (tD - tU) * 0.5;
+      }
+    }
+    state.tSkinMax = maxT;
+    state.tSkinAvg = sumT / CELL_COUNT;
+    state.tBattery = batCnt ? batSum / batCnt : state.tSkinAvg;
+  }
+
+  function getZoneAvgTemp(zTarget) {
+    let s = 0, c = 0;
+    for (let i = 0; i < CELL_COUNT; i++) {
+      if (zoneId[i] === zTarget) { s += temp[i]; c++; }
+    }
+    return c ? s / c : state.ambient;
+  }
+
+  function checkEventLogs() {
+    const throttled = state.throttleFactor < 0.92;
+    if (throttled && !state.lastThrottleState) {
+      addLog(
+        (state.gosEnabled ? 'GOS kích hoạt' : 'Thermal Limit kích hoạt') +
+        ` giảm xung tại ${state.tSkinMax.toFixed(1)}°C để kìm nhiệt.`,
+        'warn'
+      );
+    } else if (!throttled && state.lastThrottleState) {
+      addLog('Nhiệt độ ổn định trở lại — Đã khôi phục xung nhịp đầy đủ.', 'info');
+    }
+    state.lastThrottleState = throttled;
+
+    const dimmed = state.brightness < 85;
+    if (dimmed && !state.lastDimState) {
+      addLog(`Màn hình AMOLED tự giảm độ sáng xuống ${Math.round(state.brightness)}% do máy nóng.`, 'warn');
+    }
+    state.lastDimState = dimmed;
+
+    if (state.chargingPaused && !state.lastChargePaused) {
+      addLog(`Tạm dừng sạc nhanh 45W vì Pin đạt ${state.tBattery.toFixed(1)}°C.`, 'warn');
+    } else if (!state.chargingPaused && state.lastChargePaused && state.charging) {
+      addLog('Đã tiếp tục sạc nhanh 45W khi pin hạ nhiệt.', 'info');
+    }
+    state.lastChargePaused = state.chargingPaused;
+
+    const warnLevel = state.tSkinMax >= 49.5 ? 2 : (state.tSkinMax >= 45.5 ? 1 : 0);
+    if (warnLevel > state.lastWarnLevel) {
+      if (warnLevel === 1) addLog('⚠️ Nhiệt độ vượt 45.5°C: Cầm tay bắt đầu nóng rát, khung hình dễ tụt.', 'warn');
+      if (warnLevel === 2) addLog('🔥 CẢNH BÁO QUÁ NHIỆT (>49.5°C): Đóng ứng dụng nền, nguy cơ sập nguồn!', 'crit');
+    }
+    state.lastWarnLevel = warnLevel;
+  }
+
+  // =========================
+  // 6. IRONBOW COLORMAP (FLIR)
+  // =========================
+  const PALETTE = [
+    [11, 13, 61],     // 20°C deep navy
+    [59, 15, 112],    // 27°C purple
+    [140, 41, 129],   // 34°C magenta
+    [222, 73, 104],   // 40°C crimson
+    [254, 159, 109],  // 46°C orange
+    [252, 253, 191],  // 52°C pale yellow
+    [255, 255, 255]   // 58°C white hot
+  ];
+
+  function tempToRGB(t) {
+    const norm = Math.max(0, Math.min(1, (t - 20) / 38));
+    const scaled = norm * (PALETTE.length - 1);
+    const idx = Math.floor(scaled);
+    const frac = scaled - idx;
+    const c0 = PALETTE[idx];
+    const c1 = PALETTE[Math.min(PALETTE.length - 1, idx + 1)];
+    return [
+      Math.round(c0[0] + (c1[0] - c0[0]) * frac),
+      Math.round(c0[1] + (c1[1] - c0[1]) * frac),
+      Math.round(c0[2] + (c1[2] - c0[2]) * frac)
+    ];
+  }
+
+  // =========================
+  // 7. RENDER PHONE CANVAS
+  // =========================
+  const pCanvas = document.getElementById('phoneCanvas');
+  const pCtx = pCanvas.getContext('2d');
+  const offCanvas = document.createElement('canvas');
+  offCanvas.width = NX;
+  offCanvas.height = NY;
+  const offCtx = offCanvas.getContext('2d');
+  const imgData = offCtx.createImageData(NX, NY);
+
+  const PHONE_PAD = 12;
+  const INNER_X = PHONE_PAD;
+  const INNER_Y = PHONE_PAD;
+  const INNER_W = pCanvas.width - PHONE_PAD * 2;
+  const INNER_H = pCanvas.height - PHONE_PAD * 2;
+
+  function updateParticles(dt) {
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.life += dt * 0.55;
+      const gx = Math.max(0, Math.min(NX - 1, Math.floor(p.x)));
+      const gy = Math.max(0, Math.min(NY - 1, Math.floor(p.y)));
+      const idx = gy * NX + gx;
+
+      const vx = gradX[idx] * 2.2;
+      const vy = gradY[idx] * 2.2;
+      const mag = Math.hypot(vx, vy);
+
+      if (mag > 0.04) {
+        p.x += vx * dt * 2.4;
+        p.y += vy * dt * 2.4;
+      } else {
+        p.life += dt * 1.4;
+      }
+
+      if (p.life > p.maxLife || p.x < 0.5 || p.x > NX - 0.5 || p.y < 0.5 || p.y > NY - 0.5) {
+        particles[i] = spawnParticle();
+      }
+    }
+  }
+
+  function renderPhone(realDt) {
+    const ctx = pCtx;
+    ctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+    // Draw S22 Ultra sharp-cornered rectangular chassis
+    drawChassisFrame(ctx);
+
+    ctx.save();
+    roundRectPath(ctx, INNER_X, INNER_Y, INNER_W, INNER_H, 14);
+    ctx.clip();
+
+    if (state.view === 'thermal' || state.view === 'xray') {
+      // Render smooth bilinear thermal map via offscreen canvas
+      const d = imgData.data;
+      for (let i = 0; i < CELL_COUNT; i++) {
+        const [r, g, b] = tempToRGB(temp[i]);
+        const o = i * 4;
+        d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
+      }
+      offCtx.putImageData(imgData, 0, 0);
+
+      if (state.view === 'xray') {
+        ctx.fillStyle = '#0c1322';
+        ctx.fillRect(INNER_X, INNER_Y, INNER_W, INNER_H);
+        drawInternalComponents(ctx, 0.95);
+        ctx.globalAlpha = 0.58;
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(offCanvas, INNER_X, INNER_Y, INNER_W, INNER_H);
+        ctx.globalAlpha = 1.0;
+      } else {
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(offCanvas, INNER_X, INNER_Y, INNER_W, INNER_H);
+        drawInternalComponents(ctx, 0.25);
+      }
+
+      // Draw Peltier Cooler overlay if active
+      if (state.cooler) {
+        const cx = INNER_X + (12 / NX) * INNER_W;
+        const cy = INNER_Y + (18.5 / NY) * INNER_H;
+        const rad = (5.4 / NX) * INNER_W;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('❄️ PELTIER COOLER', cx, cy + 3);
+        ctx.restore();
+      }
+
+      // Draw Thermal Flow Vectors (Mũi tên hướng dòng nhiệt)
+      if (state.showVectors) {
+        drawFlowVectors(ctx);
+      }
+
+      // Draw Animated Thermal Flow Particles (Luồng nhiệt động)
+      if (state.showFlow) {
+        drawFlowParticles(ctx);
+      }
+
+      // Draw Labels
+      if (state.showLabels) {
+        drawComponentLabels(ctx);
+      }
+
+      // Camera Lenses outline on rear view
+      drawCameraRings(ctx);
+
+      // Highlight hotspot crosshair
+      drawHotspotMarker(ctx);
+
+      // Thick case indicator border
+      if (state.thickCase) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.75)';
+        ctx.lineWidth = 7;
+        roundRectPath(ctx, INNER_X + 3, INNER_Y + 3, INNER_W - 6, INNER_H - 6, 12);
+        ctx.stroke();
+      }
+    } else {
+      // Front AMOLED Screen Live FPS & Overload Simulation
+      drawFrontScreen(ctx, realDt);
+    }
+
+    // Hover probe crosshair
+    if (state.hoverCell) {
+      const px = INNER_X + ((state.hoverCell.x + 0.5) / NX) * INNER_W;
+      const py = INNER_Y + ((state.hoverCell.y + 0.5) / NY) * INNER_H;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px, py, 7, 0, Math.PI * 2);
+      ctx.moveTo(px - 12, py); ctx.lineTo(px + 12, py);
+      ctx.moveTo(px, py - 12); ctx.lineTo(px, py + 12);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawChassisFrame(ctx) {
+    // S22 Ultra iconic squared-off Note silhouette (Phantom Black / Burgundy tint)
+    const grad = ctx.createLinearGradient(0, 0, pCanvas.width, pCanvas.height);
+    grad.addColorStop(0, '#334155');
+    grad.addColorStop(0.5, '#1e293b');
+    grad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = grad;
+    roundRectPath(ctx, 2, 2, pCanvas.width - 4, pCanvas.height - 4, 20);
+    ctx.fill();
+    ctx.strokeStyle = state.tSkinMax > 48 ? 'rgba(239,68,68,0.85)' : '#475569';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Side buttons (Volume + Power on right edge)
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(pCanvas.width - 3, 130, 3, 62);
+    ctx.fillRect(pCanvas.width - 3, 212, 3, 34);
+  }
+
+  function drawInternalComponents(ctx, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const cw = INNER_W / NX;
+    const ch = INNER_H / NY;
+
+    // S-Pen Silo
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(INNER_X + 1 * cw, INNER_Y + 22 * ch, 3 * cw, 24 * ch);
+    ctx.strokeRect(INNER_X + 1 * cw, INNER_Y + 22 * ch, 3 * cw, 24 * ch);
+
+    // 5000mAh Battery
+    ctx.fillStyle = '#172554';
+    ctx.strokeStyle = '#3b82f6';
+    ctx.fillRect(INNER_X + 5 * cw, INNER_Y + 19 * ch, 16 * cw, 21 * ch);
+    ctx.strokeRect(INNER_X + 5 * cw, INNER_Y + 19 * ch, 16 * cw, 21 * ch);
+
+    // Vapor Chamber Copper Spreader
+    ctx.fillStyle = 'rgba(217, 119, 6, 0.35)';
+    ctx.strokeStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.moveTo(INNER_X + 9 * cw, INNER_Y + 7 * ch);
+    ctx.lineTo(INNER_X + 20 * cw, INNER_Y + 7 * ch);
+    ctx.lineTo(INNER_X + 20 * cw, INNER_Y + 24 * ch);
+    ctx.lineTo(INNER_X + 18 * cw, INNER_Y + 31 * ch);
+    ctx.lineTo(INNER_X + 10 * cw, INNER_Y + 31 * ch);
+    ctx.lineTo(INNER_X + 9 * cw, INNER_Y + 24 * ch);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // SoC Chipset Die
+    ctx.fillStyle = '#312e81';
+    ctx.strokeStyle = '#ec4899';
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(INNER_X + 11 * cw, INNER_Y + 9 * ch, 7 * cw, 8 * ch);
+    ctx.strokeRect(INNER_X + 11 * cw, INNER_Y + 9 * ch, 7 * cw, 8 * ch);
+
+    // Charging IC
+    ctx.fillStyle = '#14532d';
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(INNER_X + 8 * cw, INNER_Y + 41 * ch, 9 * cw, 5 * ch);
+    ctx.strokeRect(INNER_X + 8 * cw, INNER_Y + 41 * ch, 9 * cw, 5 * ch);
+
+    ctx.restore();
+  }
+
+  function drawCameraRings(ctx) {
+    const cw = INNER_W / NX;
+    const ch = INNER_H / NY;
+    const lenses = [
+      { x: 4.2, y: 5.5, r: 16 },  // Ultra-wide
+      { x: 4.2, y: 9.8, r: 16 },  // 108MP Main
+      { x: 4.2, y: 14.1, r: 16 }, // 10x Periscope
+      { x: 7.7, y: 7.5, r: 10 },  // Laser AF
+      { x: 7.7, y: 12.1, r: 11 }  // 3x Tele
+    ];
+    ctx.save();
+    for (const l of lenses) {
+      const cx = INNER_X + l.x * cw;
+      const cy = INNER_Y + l.y * ch;
+      ctx.beginPath();
+      ctx.arc(cx, cy, l.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(10, 15, 28, 0.55)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawFlowVectors(ctx) {
+    const cw = INNER_W / NX;
+    const ch = INNER_H / NY;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 1.1;
+
+    for (let y = 2; y < NY - 1; y += 3) {
+      for (let x = 2; x < NX - 1; x += 3) {
+        const i = y * NX + x;
+        const gx = gradX[i];
+        const gy = gradY[i];
+        const mag = Math.hypot(gx, gy);
+        if (mag < 0.08) continue;
+
+        const len = Math.min(18, mag * 8.5);
+        const angle = Math.atan2(gy, gx);
+        const sx = INNER_X + (x + 0.5) * cw;
+        const sy = INNER_Y + (y + 0.5) * ch;
+        const ex = sx + Math.cos(angle) * len;
+        const ey = sy + Math.sin(angle) * len;
+
+        ctx.globalAlpha = Math.min(0.85, mag * 0.45);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(ex, ey);
+        // Arrow head
+        ctx.lineTo(ex - Math.cos(angle - 0.5) * 4.5, ey - Math.sin(angle - 0.5) * 4.5);
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(ex - Math.cos(angle + 0.5) * 4.5, ey - Math.sin(angle + 0.5) * 4.5);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawFlowParticles(ctx) {
+    const cw = INNER_W / NX;
+    const ch = INNER_H / NY;
+    ctx.save();
+    for (const p of particles) {
+      const gx = Math.max(0, Math.min(NX - 1, Math.floor(p.x)));
+      const gy = Math.max(0, Math.min(NY - 1, Math.floor(p.y)));
+      const idx = gy * NX + gx;
+      const mag = Math.hypot(gradX[idx], gradY[idx]);
+      if (mag < 0.06) continue;
+
+      const alpha = Math.sin((p.life / p.maxLife) * Math.PI) * Math.min(1, mag * 0.7);
+      const px = INNER_X + p.x * cw;
+      const py = INNER_Y + p.y * ch;
+
+      ctx.fillStyle = temp[idx] > 42 ? `rgba(255, 250, 180, ${alpha})` : `rgba(125, 211, 252, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawComponentLabels(ctx) {
+    const cw = INNER_W / NX;
+    const ch = INNER_H / NY;
+    ctx.save();
+    ctx.font = 'bold 10px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+
+    const labels = [
+      { txt: state.soc === 'sd8g1' ? 'SD 8 Gen 1' : 'Exynos 2200', x: 14.5, y: 12.8, temp: getZoneAvgTemp(2) },
+      { txt: 'Vapor Chamber', x: 14.2, y: 22.0, temp: getZoneAvgTemp(4) },
+      { txt: 'Pin 5000mAh', x: 13.0, y: 31.5, temp: state.tBattery },
+      { txt: state.charging ? (state.chargingPaused ? '⚡ Sạc Tạm Ngắt' : '⚡ Sạc 45W') : 'IC Sạc', x: 12.5, y: 43.8, temp: getZoneAvgTemp(6) }
+    ];
+
+    for (const lb of labels) {
+      const lx = INNER_X + lb.x * cw;
+      const ly = INNER_Y + lb.y * ch;
+      const text = `${lb.txt} (${lb.temp.toFixed(1)}°)`;
+      const w = ctx.measureText(text).width + 10;
+      ctx.fillStyle = 'rgba(8, 12, 20, 0.72)';
+      roundRectPath(ctx, lx - w / 2, ly - 10, w, 16, 4);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(text, lx, ly + 1.5);
+    }
+
+    // S-Pen vertical tag
+    ctx.save();
+    ctx.translate(INNER_X + 2.5 * cw, INNER_Y + 34 * ch);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.75)';
+    ctx.fillText('S-PEN', 0, 3);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawHotspotMarker(ctx) {
+    let maxI = 0;
+    for (let i = 1; i < CELL_COUNT; i++) {
+      if (temp[i] > temp[maxI]) maxI = i;
+    }
+    const hx = maxI % NX;
+    const hy = Math.floor(maxI / NX);
+    const px = INNER_X + ((hx + 0.5) / NX) * INNER_W;
+    const py = INNER_Y + ((hy + 0.5) / NY) * INNER_H;
+
+    ctx.save();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(px - 6, py); ctx.lineTo(px + 6, py);
+    ctx.moveTo(px, py - 6); ctx.lineTo(px, py + 6);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.9)';
+    const tag = `MAX ${temp[maxI].toFixed(1)}°C`;
+    ctx.font = 'bold 10px monospace';
+    const tw = ctx.measureText(tag).width + 8;
+    const tx = Math.min(INNER_X + INNER_W - tw - 4, Math.max(INNER_X + 4, px - tw / 2));
+    const ty = Math.max(INNER_Y + 6, py - 24);
+    roundRectPath(ctx, tx, ty, tw, 15, 4);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'left';
+    ctx.fillText(tag, tx + 4, ty + 11);
+    ctx.restore();
+  }
+
+  // =========================
+  // 8. FRONT AMOLED LIVE FPS DEMO
+  // =========================
+  function drawFrontScreen(ctx, realDt) {
+    // Background AMOLED black
+    ctx.fillStyle = '#050810';
+    ctx.fillRect(INNER_X, INNER_Y, INNER_W, INNER_H);
+
+    // Emergency Shutdown Screen
+    if (state.isShutdown) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(INNER_X, INNER_Y, INNER_W, INNER_H);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ef4444';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('🌡️', INNER_X + INNER_W / 2, INNER_Y + 220);
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText('THIẾT BỊ ĐÃ TẮT DO QUÁ NHIỆT', INNER_X + INNER_W / 2, INNER_Y + 260);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px sans-serif';
+      ctx.fillText('Galaxy S22 Ultra đang hạ nhiệt bảo vệ SoC', INNER_X + INNER_W / 2, INNER_Y + 286);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 18px monospace';
+      ctx.fillText(`Vỏ: ${state.tSkinMax.toFixed(1)}°C | SoC: ${state.tSocJunction.toFixed(0)}°C`, INNER_X + INNER_W / 2, INNER_Y + 325);
+      return;
+    }
+
+    // Cadence limiter: only advance the 3D scene at the ACTUAL simulated FPS + stutter!
+    if (state.running) {
+      if (hitchCountdown > 0) {
+        hitchCountdown -= realDt;
+      } else {
+        screenRenderAccum += realDt;
+        const stepInterval = 1 / Math.max(6, state.actualFps);
+        if (screenRenderAccum >= stepInterval) {
+          screenAngle += stepInterval * (state.preset === 'idle' ? 0.35 : 2.1);
+          screenRenderAccum %= stepInterval;
+          // Inject realistic frame-hitch pause if stuttering
+          if (state.stutterLevel > 0.25 && Math.random() < state.stutterLevel * 0.22) {
+            hitchCountdown = 0.08 + Math.random() * 0.14 * state.stutterLevel;
+          }
+        }
+      }
+    }
+
+    // Draw vibrant 3D-like benchmark scene
+    const cx = INNER_X + INNER_W / 2;
+    const cy = INNER_Y + INNER_H * 0.46;
+
+    const bgGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, 240);
+    bgGrad.addColorStop(0, state.tSkinMax > 47 ? '#3b0a14' : '#0f2847');
+    bgGrad.addColorStop(1, '#050810');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(INNER_X, INNER_Y, INNER_W, INNER_H);
+
+    // Rotating 3D-projected geodesic rings + orbiting particles
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (let ring = 0; ring < 3; ring++) {
+      const a = screenAngle * (1 + ring * 0.35) + ring * 1.1;
+      const rx = 86 - ring * 16;
+      const ry = (38 + ring * 14) * Math.sin(a * 0.6);
+      ctx.strokeStyle = ring === 0 ? '#38bdf8' : (ring === 1 ? '#a855f7' : '#f43f5e');
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, Math.abs(ry) + 12, a * 0.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Orbiting GPU nodes
+      for (let n = 0; n < 6; n++) {
+        const theta = a + (n * Math.PI * 2) / 6;
+        const px = Math.cos(theta) * rx;
+        const py = Math.sin(theta) * (Math.abs(ry) + 12);
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Center glowing core
+    const pulse = 18 + Math.sin(screenAngle * 3) * 4;
+    ctx.fillStyle = state.tSkinMax > 46 ? '#ef4444' : '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(0, 0, pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Smoothness / Frame pacing bar at bottom of screen
+    const barY = INNER_Y + INNER_H - 125;
+    const markerX = INNER_X + 24 + ((Math.sin(screenAngle * 1.8) + 1) / 2) * (INNER_W - 48);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(INNER_X + 20, barY, INNER_W - 40, 8);
+    ctx.fillStyle = state.actualFps < 35 ? '#ef4444' : (state.actualFps < 55 ? '#f59e0b' : '#22c55e');
+    ctx.fillRect(markerX - 16, barY - 3, 32, 14);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Thanh kiểm tra độ mượt (Frame Pacing)', cx, barY + 26);
+
+    // Top Status Bar + Punch-hole Camera
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('5G  12:00', INNER_X + 14, INNER_Y + 20);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${state.charging && !state.chargingPaused ? '⚡' : ''}${Math.round(state.batteryPct)}%`, INNER_X + INNER_W - 14, INNER_Y + 20);
+
+    // Punch-hole camera
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(cx, INNER_Y + 16, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Floating Samsung Perf Z / FPS HUD
+    ctx.fillStyle = 'rgba(8, 12, 20, 0.78)';
+    roundRectPath(ctx, INNER_X + 12, INNER_Y + 36, INNER_W - 24, 58, 10);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = state.actualFps < 35 ? '#f87171' : (state.actualFps < 52 ? '#fbbf24' : '#4ade80');
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText(`${Math.round(state.actualFps)} FPS`, INNER_X + 22, INNER_Y + 63);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px monospace';
+    ctx.fillText(`${state.refreshHz}Hz • ${state.frameTimeMs.toFixed(1)}ms • Sáng ${Math.round(state.brightness)}%`, INNER_X + 22, INNER_Y + 82);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = state.tSkinMax > 45 ? '#f87171' : '#fbbf24';
+    ctx.font = 'bold 15px monospace';
+    ctx.fillText(`${state.tSkinMax.toFixed(1)}°C`, INNER_X + INNER_W - 22, INNER_Y + 61);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '10.5px sans-serif';
+    ctx.fillText(WORKLOADS[state.preset].name, INNER_X + INNER_W - 22, INNER_Y + 80);
+
+    // One UI Overheat Warning Banner
+    if (state.tSkinMax >= 45.5) {
+      const severe = state.tSkinMax >= 49.5;
+      ctx.fillStyle = severe ? 'rgba(185, 28, 28, 0.94)' : 'rgba(180, 83, 9, 0.92)';
+      roundRectPath(ctx, INNER_X + 14, INNER_Y + 108, INNER_W - 28, 54, 12);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 11.5px sans-serif';
+      ctx.fillText(severe ? '🚨 CẢNH BÁO QUÁ NHIỆT NGUY HIỂM' : '⚠️ Điện thoại đang quá nóng', INNER_X + 24, INNER_Y + 129);
+      ctx.font = '10.5px sans-serif';
+      ctx.fillStyle = '#fef2f2';
+      ctx.fillText(
+        severe ? 'Đang đóng ứng dụng & chuẩn bị ngắt nguồn...' : 'Đã giảm độ sáng màn hình & giới hạn GPU.',
+        INNER_X + 24, INNER_Y + 148
+      );
+    }
+
+    // Physical Screen Dimming Dark Overlay (visualizes auto-brightness drop!)
+    const dimOpacity = Math.max(0, (100 - state.brightness) / 100) * 0.72;
+    if (dimOpacity > 0.01) {
+      ctx.fillStyle = `rgba(0, 0, 0, ${dimOpacity})`;
+      ctx.fillRect(INNER_X, INNER_Y, INNER_W, INNER_H);
+    }
+
+    // Red thermal edge vignette on severe overheating
+    if (state.tSkinMax > 46) {
+      const glow = Math.min(0.45, (state.tSkinMax - 46) * 0.06);
+      const vGrad = ctx.createRadialGradient(cx, cy, 80, cx, cy, 290);
+      vGrad.addColorStop(0, 'rgba(239, 68, 68, 0)');
+      vGrad.addColorStop(1, `rgba(239, 68, 68, ${glow})`);
+      ctx.fillStyle = vGrad;
+      ctx.fillRect(INNER_X, INNER_Y, INNER_W, INNER_H);
+    }
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  // =========================
+  // 9. TELEMETRY & LIVE CHART
+  // =========================
+  const chartCanvas = document.getElementById('chartCanvas');
+  const chartCtx = chartCanvas.getContext('2d');
+
+  function updateUI() {
+    const socP = SOC_PROFILES[state.soc];
+
+    // Header & Clock
+    document.getElementById('simClock').textContent = formatClock(state.simTime);
+    document.getElementById('powerBadge').textContent = `${state.totalWatts.toFixed(1)} W`;
+
+    // Phone shake glow when critical
+    document.getElementById('phoneWrap').classList.toggle('overheating', state.tSkinMax >= 49.5 && !state.isShutdown);
+
+    // KPIs
+    const kpiSkin = document.getElementById('kpiSkin');
+    kpiSkin.textContent = `${state.tSkinMax.toFixed(1)}°C`;
+    kpiSkin.style.color = state.tSkinMax >= 48 ? '#ef4444' : (state.tSkinMax >= 42 ? '#f59e0b' : '#22c55e');
+    document.getElementById('kpiAvg').textContent = `${state.tSkinAvg.toFixed(1)}°C`;
+    setMeter('barSkin', (state.tSkinMax - 20) / 38, kpiSkin.style.color);
+
+    const kpiSoc = document.getElementById('kpiSoc');
+    kpiSoc.textContent = `${state.tSocJunction.toFixed(0)}°C`;
+    kpiSoc.style.color = state.tSocJunction >= 90 ? '#ef4444' : (state.tSocJunction >= 75 ? '#ec4899' : '#38bdf8');
+    document.getElementById('kpiBatTemp').textContent = `${state.tBattery.toFixed(1)}°C`;
+    setMeter('barSoc', (state.tSocJunction - 25) / 80, kpiSoc.style.color);
+
+    const kpiFps = document.getElementById('kpiFps');
+    kpiFps.textContent = state.isShutdown ? 'OFF' : Math.round(state.actualFps);
+    kpiFps.style.color = state.actualFps < 35 ? '#ef4444' : (state.actualFps < 52 ? '#f59e0b' : '#38bdf8');
+    document.getElementById('kpiMs').textContent = state.isShutdown ? '--' : `${state.frameTimeMs.toFixed(1)} ms`;
+    setMeter('barFps', state.actualFps / Math.max(30, state.targetFps), kpiFps.style.color);
+
+    const perfPct = Math.round(state.throttleFactor * 100);
+    const kpiPerf = document.getElementById('kpiPerf');
+    kpiPerf.textContent = `${perfPct}%`;
+    kpiPerf.style.color = perfPct < 60 ? '#ef4444' : (perfPct < 88 ? '#f59e0b' : '#22c55e');
+    const cpuGhz = (socP.maxCpu * (0.35 + 0.65 * state.throttleFactor)).toFixed(2);
+    const gpuMhz = Math.round(socP.maxGpu * (0.30 + 0.70 * state.throttleFactor));
+    document.getElementById('kpiClock').textContent = `CPU ${cpuGhz}GHz • GPU ${gpuMhz}MHz`;
+    setMeter('barPerf', state.throttleFactor, kpiPerf.style.color);
+
+    // Overload Effects Checklist
+    setEffect('effThrottle', 'effThrottleVal',
+      perfPct < 95 ? (perfPct < 65 ? 'crit' : 'warn') : '',
+      perfPct < 95 ? `-${100 - perfPct}% xung` : 'Bình thường'
+    );
+
+    setEffect('effHz', 'effHzVal',
+      (state.preset !== 'idle' && state.refreshHz < 120) ? 'warn' : '',
+      `${state.refreshHz} Hz`
+    );
+
+    const br = Math.round(state.brightness);
+    setEffect('effDim', 'effDimVal',
+      br < 60 ? 'crit' : (br < 90 ? 'warn' : ''),
+      `${br}% sáng`
+    );
+
+    setEffect('effStutter', 'effStutterVal',
+      state.stutterLevel > 0.45 ? 'crit' : (state.stutterLevel > 0.12 ? 'warn' : ''),
+      state.stutterLevel > 0.45 ? 'Giật nặng' : (state.stutterLevel > 0.12 ? 'Khựng nhẹ' : 'Ổn định')
+    );
+
+    setEffect('effCharge', 'effChargeVal',
+      state.chargingPaused ? 'warn' : '',
+      !state.charging ? 'Không sạc' : (state.chargingPaused ? 'Đã ngắt 45W' : 'Đang sạc 45W')
+    );
+
+    setEffect('effCritical', 'effCriticalVal',
+      state.isShutdown ? 'crit' : (state.tSkinMax >= 49.5 ? 'crit' : (state.tSkinMax >= 45.5 ? 'warn' : '')),
+      state.isShutdown ? 'ĐÃ TẮT MÁY' : (state.tSkinMax >= 49.5 ? 'Quá tải!' : (state.tSkinMax >= 45.5 ? 'Cảnh báo nóng' : 'An toàn'))
+    );
+
+    // Probe readout
+    if (state.hoverCell) {
+      const idx = state.hoverCell.y * NX + state.hoverCell.x;
+      document.getElementById('probeZone').textContent = ZONE_NAMES[zoneId[idx]];
+      document.getElementById('probeTemp').textContent = `${temp[idx].toFixed(1)} °C`;
+    }
+
+    drawChart();
+  }
+
+  function setMeter(id, ratio, color) {
+    const el = document.getElementById(id);
+    el.style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`;
+    el.style.background = color;
+  }
+
+  function setEffect(rowId, pillId, level, text) {
+    const row = document.getElementById(rowId);
+    row.className = 'effect-item' + (level ? ' ' + level : '');
+    document.getElementById(pillId).textContent = text;
+  }
+
+  function drawChart() {
+    const ctx = chartCtx;
+    const W = chartCanvas.width;
+    const H = chartCanvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(34, 49, 79, 0.7)';
+    ctx.lineWidth = 1;
+    for (let g = 1; g < 4; g++) {
+      const y = (H / 4) * g;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // Thermal Limit horizontal line (mapped 20..60°C)
+    const effLim = state.gosEnabled ? Math.min(state.thermalLimit, 40.5) : state.thermalLimit;
+    const limY = H - ((effLim - 20) / 40) * H;
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(0, limY); ctx.lineTo(W, limY); ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (history.length < 2) return;
+
+    const plotLine = (getVal, minV, maxV, color, dashed = false) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      if (dashed) ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      for (let i = 0; i < history.length; i++) {
+        const x = (i / (MAX_HISTORY - 1)) * W;
+        const norm = Math.max(0, Math.min(1, (getVal(history[i]) - minV) / (maxV - minV)));
+        const y = H - norm * (H - 12) - 6;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+
+    // FPS line (0..120)
+    plotLine(h => h.fps, 0, 120, '#38bdf8');
+    // SoC / 2 line (20..60°C scale => 40..120°C SoC)
+    plotLine(h => h.soc / 2, 20, 60, '#ec4899', true);
+    // Skin Max Temp line (20..60°C)
+    plotLine(h => h.skin, 20, 60, '#f97316');
+  }
+
+  // =========================
+  // 10. EVENT BINDINGS
+  // =========================
+  document.querySelectorAll('#presetGrid button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#presetGrid button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.preset = btn.dataset.preset;
+      addLog(`Chuyển tác vụ sang: ${WORKLOADS[state.preset].name}`, 'info');
+    });
+  });
+
+  document.querySelectorAll('#socRow button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#socRow button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.soc = btn.dataset.soc;
+      addLog(`Đổi SoC sang ${SOC_PROFILES[state.soc].name}`, 'info');
+    });
+  });
+
+  document.querySelectorAll('#fpsRow button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#fpsRow button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.targetFps = Number(btn.dataset.fps);
+      document.getElementById('targetFpsVal').textContent = `${state.targetFps} FPS`;
+    });
+  });
+
+  document.querySelectorAll('#viewTabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#viewTabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.view = btn.dataset.view;
+      document.getElementById('thermalScale').style.visibility = state.view === 'screen' ? 'hidden' : 'visible';
+    });
+  });
+
+  document.getElementById('limitSlider').addEventListener('input', e => {
+    state.thermalLimit = Number(e.target.value);
+    document.getElementById('limitVal').textContent = `${state.thermalLimit.toFixed(1)} °C`;
+  });
+
+  document.getElementById('ambientSlider').addEventListener('input', e => {
+    state.ambient = Number(e.target.value);
+    document.getElementById('ambientVal').textContent = `${state.ambient} °C`;
+  });
+
+  document.getElementById('toggleGos').addEventListener('change', e => {
+    state.gosEnabled = e.target.checked;
+    addLog(state.gosEnabled ? 'Đã BẬT GOS (ưu tiên mát máy, bóp xung sớm).' : 'Đã TẮT GOS (bung tối đa hiệu năng tới ngưỡng Thermal Limit).', 'info');
+  });
+
+  document.getElementById('toggleShutdown').addEventListener('change', e => {
+    state.shutdownEnabled = e.target.checked;
+  });
+
+  document.getElementById('toggleCharge').addEventListener('change', e => {
+    state.charging = e.target.checked;
+    addLog(state.charging ? '⚡ Cắm sạc nhanh 45W Super Fast Charging.' : 'Đã rút dây sạc.', 'info');
+  });
+
+  document.getElementById('toggleCooler').addEventListener('change', e => {
+    state.cooler = e.target.checked;
+    addLog(state.cooler ? '❄️ Đã gắn quạt sò lạnh Peltier vào mặt lưng.' : 'Đã tháo quạt sò lạnh.', 'info');
+  });
+
+  document.getElementById('toggleCase').addEventListener('change', e => {
+    state.thickCase = e.target.checked;
+    addLog(state.thickCase ? '🛡️ Đã lắp ốp lưng dày (tản nhiệt kém hơn).' : 'Đã tháo ốp lưng (thoát nhiệt tốt hơn).', 'info');
+  });
+
+  document.getElementById('chkFlow').addEventListener('change', e => state.showFlow = e.target.checked);
+  document.getElementById('chkVectors').addEventListener('change', e => state.showVectors = e.target.checked);
+  document.getElementById('chkLabels').addEventListener('change', e => state.showLabels = e.target.checked);
+
+  document.getElementById('btnPause').addEventListener('click', e => {
+    state.running = !state.running;
+    e.target.textContent = state.running ? '⏸ Tạm dừng' : '▶ Tiếp tục';
+    e.target.classList.toggle('active', !state.running);
+  });
+
+  document.querySelectorAll('.speed-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.speed = Number(btn.dataset.speed);
+    });
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => resetSimulation(true));
+  document.getElementById('btnForceCool').addEventListener('click', () => resetSimulation(true));
+  document.getElementById('btnPowerOn').addEventListener('click', () => {
+    if (state.tSkinMax > 48) {
+      addLog(`Máy vẫn còn quá nóng (${state.tSkinMax.toFixed(1)}°C), hãy đợi dưới 48°C hoặc bấm Làm mát nhanh.`, 'warn');
+      return;
+    }
+    state.isShutdown = false;
+    document.getElementById('shutdownActions').classList.remove('show');
+    addLog('Đã khởi động lại Galaxy S22 Ultra.', 'info');
+  });
+
+  // Pointer probe on canvas
+  function handleProbe(clientX, clientY) {
+    const rect = pCanvas.getBoundingClientRect();
+    const x = (clientX - rect.left) * (pCanvas.width / rect.width);
+    const y = (clientY - rect.top) * (pCanvas.height / rect.height);
+    const gx = Math.floor(((x - INNER_X) / INNER_W) * NX);
+    const gy = Math.floor(((y - INNER_Y) / INNER_H) * NY);
+    if (gx >= 0 && gx < NX && gy >= 0 && gy < NY) {
+      state.hoverCell = { x: gx, y: gy };
+    } else {
+      state.hoverCell = null;
+    }
+  }
+
+  pCanvas.addEventListener('mousemove', e => handleProbe(e.clientX, e.clientY));
+  pCanvas.addEventListener('mouseleave', () => {
+    state.hoverCell = null;
+    document.getElementById('probeZone').textContent = 'Di chuột lên điện thoại để đo từng vị trí';
+    document.getElementById('probeTemp').textContent = '--.- °C';
+  });
+  pCanvas.addEventListener('touchstart', e => {
+    if (e.touches[0]) handleProbe(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  pCanvas.addEventListener('touchmove', e => {
+    if (e.touches[0]) handleProbe(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  // =========================
+  // 11. MAIN ANIMATION LOOP
+  // =========================
+  let lastTime = performance.now();
+  let uiAccum = 0;
+
+  function loop(now) {
+    const realDt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (state.running) {
+      const simDt = realDt * state.speed;
+      stepPhysics(simDt);
+      updateParticles(realDt * (0.7 + state.speed * 0.3));
+
+      historyAccum += simDt;
+      if (historyAccum >= 0.6) {
+        historyAccum = 0;
+        history.push({ skin: state.tSkinMax, soc: state.tSocJunction, fps: state.actualFps });
+        if (history.length > MAX_HISTORY) history.shift();
+      }
+    }
+
+    renderPhone(realDt);
+
+    uiAccum += realDt;
+    if (uiAccum >= 0.08) {
+      uiAccum = 0;
+      updateUI();
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  // Boot
+  buildHardwareGrid();
+  resetSimulation(true);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
