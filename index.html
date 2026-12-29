@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Mô phỏng khuếch tán nhiệt 2D, bản đồ nhiệt FLIR, xung nhịp SoC, FPS thực tế, GOS, sò lạnh Peltier và so sánh song song trên Samsung Galaxy S22 Ultra." />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Samsung Galaxy S22 Ultra — Phòng Thí Nghiệm Nhiệt Độ, FPS &amp; Quá Tải</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='2' width='20' height='28' rx='4' fill='%23111827' stroke='%2338bdf8' stroke-width='2'/%3E%3Ccircle cx='16' cy='14' r='6' fill='%23f97316'/%3E%3Ccircle cx='16' cy='14' r='2.5' fill='%23fde047'/%3E%3Crect x='11' y='23' width='10' height='2' rx='1' fill='%2394a3b8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Bỏ qua tới nội dung chính</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">S22 ULTRA</div>
+      <div>
+        <h1>Phòng Thí Nghiệm Nhiệt Độ, FPS &amp; Quá Tải</h1>
+        <p>Khuếch tán nhiệt 2D • Vapor Chamber • GOS / Thermal Guardian • So sánh A/B</p>
+      </div>
+    </div>
+
+    <div class="top-actions" role="toolbar" aria-label="Điều khiển mô phỏng">
+      <div class="btn-group" role="group" aria-label="Chế độ mô phỏng">
+        <button type="button" id="btnModeSingle" class="active" aria-pressed="true">Đơn</button>
+        <button type="button" id="btnModeCompare" aria-pressed="false">So sánh A/B</button>
+      </div>
+
+      <button type="button" id="btnPause">⏸ Tạm dừng</button>
+
+      <div class="btn-group" role="group" aria-label="Tốc độ mô phỏng">
+        <button type="button" class="speed-btn active" data-speed="1" aria-pressed="true">1x</button>
+        <button type="button" class="speed-btn" data-speed="2" aria-pressed="false">2x</button>
+        <button type="button" class="speed-btn" data-speed="5" aria-pressed="false">5x</button>
+      </div>
+
+      <button type="button" id="btnReset" class="danger">❄️ Reset</button>
+      <button type="button" id="btnHelp" aria-haspopup="dialog" aria-controls="helpDialog">⌨️ Phím tắt</button>
+    </div>
+  </header>
+
+  <main id="main-content" class="workspace">
+    <!-- LEFT COLUMN: CONTROLS -->
+    <section class="controls-col" aria-label="Bảng điều khiển cấu hình">
+      <div class="card">
+        <div class="card-header">
+          <h2>1. Tác vụ mô phỏng</h2>
+          <span id="powerBadge" class="badge-amber">1.2 W</span>
+        </div>
+
+        <div class="preset-grid" id="presetGrid" role="group" aria-label="Chọn tác vụ mô phỏng">
+          <button type="button" class="preset-btn" data-preset="idle" aria-pressed="false">
+            <span class="preset-title">💤 Chờ (Idle)</span>
+            <small>~1.2W • 24Hz LTPO</small>
+          </button>
+          <button type="button" class="preset-btn" data-preset="youtube" aria-pressed="false">
+            <span class="preset-title">📺 YouTube 4K HDR</span>
+            <small>~3.4W • Giải mã video</small>
+          </button>
+          <button type="button" class="preset-btn" data-preset="camera8k" aria-pressed="false">
+            <span class="preset-title">🎥 Quay 8K / 108MP</span>
+            <small>~7.5W • Nóng cụm Cam</small>
+          </button>
+          <button type="button" class="preset-btn active" data-preset="genshin" aria-pressed="true">
+            <span class="preset-title">⚔️ Genshin Max 60</span>
+            <small>~9.1W • Nặng GPU/CPU</small>
+          </button>
+          <button type="button" class="preset-btn" data-preset="stress" aria-pressed="false">
+            <span class="preset-title">🔥 3DMark Stress</span>
+            <small>~11.2W • 100% GPU</small>
+          </button>
+          <button type="button" class="preset-btn" data-preset="overload" aria-pressed="false">
+            <span class="preset-title">☢️ Burn-in Quá tải</span>
+            <small>~14.8W • Kịch trần</small>
+          </button>
+          <button type="button" class="preset-btn preset-wide" data-preset="custom" aria-pressed="false">
+            <span class="preset-title">🎛️ Tùy chỉnh công suất SoC</span>
+            <small>Tự kéo thanh công suất từ 1.0W đến 16.0W</small>
+          </button>
+        </div>
+
+        <div class="control-group custom-power-wrap" id="customPowerWrap" hidden>
+          <div class="control-header">
+            <label for="customPowerSlider">Công suất SoC tùy chỉnh</label>
+            <output id="customPowerVal" for="customPowerSlider">8.5 W</output>
+          </div>
+          <input type="range" id="customPowerSlider" min="1" max="16" step="0.5" value="8.5" />
+          <div class="range-scale" aria-hidden="true">
+            <span>1W (Nhẹ)</span>
+            <span>8.5W (Game)</span>
+            <span>16W (Cực hạn)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>2. Giới hạn Nhiệt độ &amp; FPS</h2>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label" id="socGroupLabel">Vi xử lý (SoC 4nm)</span>
+          <div class="seg-row" id="socRow" role="group" aria-labelledby="socGroupLabel">
+            <button type="button" class="active" data-soc="sd8g1" aria-pressed="true">Snapdragon 8 Gen 1</button>
+            <button type="button" data-soc="exynos2200" aria-pressed="false">Exynos 2200</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="limitSlider">Ngưỡng bóp xung (Thermal Limit)</label>
+            <output id="limitVal" for="limitSlider">43.0 °C</output>
+          </div>
+          <input type="range" id="limitSlider" min="37" max="53" step="0.5" value="43" aria-describedby="limitScaleHint" />
+          <div class="range-scale" id="limitScaleHint">
+            <span>37°C (Mát)</span>
+            <span>43°C (Mặc định)</span>
+            <span>53°C (Nguy hiểm)</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span class="control-label" id="fpsGroupLabel">FPS Mục tiêu (Target FPS)</span>
+            <output id="targetFpsVal">60 FPS</output>
+          </div>
+          <div class="seg-row" id="fpsRow" role="group" aria-labelledby="fpsGroupLabel">
+            <button type="button" data-fps="30" aria-pressed="false">30</button>
+            <button type="button" class="active" data-fps="60" aria-pressed="true">60</button>
+            <button type="button" data-fps="90" aria-pressed="false">90</button>
+            <button type="button" data-fps="120" aria-pressed="false">120</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label class="toggle-meta" for="toggleGos">
+            <span class="toggle-title">Bật GOS (Game Optimizing Service)</span>
+            <span class="toggle-desc" id="descGos">Giới hạn hiệu năng sớm từ ~40.5°C để giữ mát lưng máy</span>
+          </label>
+          <span class="switch">
+            <input type="checkbox" role="switch" class="switch-input" id="toggleGos" checked aria-describedby="descGos" />
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </div>
+
+        <div class="toggle-row">
+          <label class="toggle-meta" for="toggleShutdown">
+            <span class="toggle-title">Bảo vệ ngắt khẩn cấp (&ge;54°C)</span>
+            <span class="toggle-desc" id="descShutdown">Tắt nguồn bảo vệ phần cứng khi vượt ngưỡng cực hạn</span>
+          </label>
+          <span class="switch">
+            <input type="checkbox" role="switch" class="switch-input" id="toggleShutdown" checked aria-describedby="descShutdown" />
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>3. Môi trường &amp; Tản nhiệt</h2>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="ambientSlider">Nhiệt độ phòng (Ambient)</label>
+            <output id="ambientVal" for="ambientSlider">27 °C</output>
+          </div>
+          <input type="range" id="ambientSlider" min="16" max="40" step="1" value="27" />
+          <div class="chip-row" role="group" aria-label="Chọn nhanh nhiệt độ phòng">
+            <button type="button" class="ambient-chip" data-ambient="18" aria-pressed="false">18°C Điều hòa</button>
+            <button type="button" class="ambient-chip active" data-ambient="27" aria-pressed="true">27°C Phòng</button>
+            <button type="button" class="ambient-chip" data-ambient="36" aria-pressed="false">36°C Nắng nóng</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label class="toggle-meta" for="toggleCharge">
+            <span class="toggle-title">⚡ Vừa dùng vừa sạc nhanh 45W</span>
+            <span class="toggle-desc" id="descCharge">Tăng nhiệt trực tiếp tại IC sạc &amp; khối Pin 5000mAh</span>
+          </label>
+          <span class="switch">
+            <input type="checkbox" role="switch" class="switch-input" id="toggleCharge" aria-describedby="descCharge" />
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </div>
+
+        <div class="toggle-row">
+          <label class="toggle-meta" for="toggleCooler">
+            <span class="toggle-title">❄️ Gắn quạt sò lạnh Peltier</span>
+            <span class="toggle-desc" id="descCooler">Hút nhiệt chủ động ở mặt lưng trung tâm/SoC</span>
+          </label>
+          <span class="switch">
+            <input type="checkbox" role="switch" class="switch-input" id="toggleCooler" aria-describedby="descCooler" />
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </div>
+
+        <div class="toggle-row">
+          <label class="toggle-meta" for="toggleCase">
+            <span class="toggle-title">🛡️ Đeo ốp lưng dày chống sốc</span>
+            <span class="toggle-desc" id="descCase">Giảm ~38% thoát nhiệt ra không khí &amp; cản sò lạnh</span>
+          </label>
+          <span class="switch">
+            <input type="checkbox" role="switch" class="switch-input" id="toggleCase" aria-describedby="descCase" />
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </div>
+
+        <p class="inline-callout" id="coolerCaseHint" hidden>
+          ⚠️ Đang gắn sò lạnh qua ốp dày: lớp đệm làm giảm hiệu quả truyền lạnh xuống còn ~35%.
+        </p>
+      </div>
+    </section>
+
+    <!-- CENTER COLUMN: INTERACTIVE PHONE STAGE -->
+    <section class="card stage-card" aria-label="Khung mô phỏng thiết bị">
+      <div class="view-tabs" id="viewTabs" role="tablist" aria-label="Chế độ hiển thị điện thoại">
+        <button type="button" role="tab" id="tabThermal" class="active" data-view="thermal" aria-selected="true" tabindex="0">🌡️ Bản đồ nhiệt FLIR</button>
+        <button type="button" role="tab" id="tabXray" data-view="xray" aria-selected="false" tabindex="-1">🔬 X-Ray &amp; Luồng nhiệt</button>
+        <button type="button" role="tab" id="tabScreen" data-view="screen" aria-selected="false" tabindex="-1">📱 Màn hình AMOLED</button>
+      </div>
+
+      <!-- SINGLE DEVICE STAGE -->
+      <div class="phone-stage-wrap" id="singleStage">
+        <div class="phone-canvas-wrap" id="phoneWrap">
+          <canvas id="phoneCanvas" width="300" height="610" aria-label="Bản đồ nhiệt tương tác Samsung Galaxy S22 Ultra. Nhấp để ghim điểm đo."></canvas>
+        </div>
+        <div class="thermal-scale" id="thermalScale" aria-label="Thang màu nhiệt độ từ 20 đến 58 độ C">
+          <span>58°C</span>
+          <div class="scale-bar" aria-hidden="true"></div>
+          <span>20°C</span>
+        </div>
+      </div>
+
+      <!-- A/B COMPARE STAGE -->
+      <div class="compare-stage" id="compareStage" hidden>
+        <div class="compare-scenarios" id="compareScenarioRow" role="group" aria-label="Kịch bản so sánh A/B">
+          <button type="button" class="active" data-scenario="soc" aria-pressed="true">SD 8 Gen 1 vs Exynos</button>
+          <button type="button" data-scenario="vc" aria-pressed="false">Có VC vs Không VC</button>
+          <button type="button" data-scenario="gos" aria-pressed="false">GOS Bật vs Tắt</button>
+          <button type="button" data-scenario="cooler" aria-pressed="false">Không quạt vs Peltier</button>
+          <button type="button" data-scenario="case" aria-pressed="false">Không ốp vs Ốp dày</button>
+        </div>
+
+        <div class="compare-phones">
+          <div class="compare-pane">
+            <div class="compare-pane-head">
+              <strong id="compareLabelA">A: SD 8 Gen 1</strong>
+              <span id="compareMetaA" class="compare-meta">27.0°C • 60 FPS</span>
+            </div>
+            <div class="phone-canvas-wrap" id="phoneWrapA">
+              <canvas id="phoneCanvasA" width="228" height="464" aria-label="Mô phỏng cấu hình A"></canvas>
+            </div>
+          </div>
+
+          <div class="compare-pane">
+            <div class="compare-pane-head">
+              <strong id="compareLabelB">B: Exynos 2200</strong>
+              <span id="compareMetaB" class="compare-meta">27.0°C • 60 FPS</span>
+            </div>
+            <div class="phone-canvas-wrap" id="phoneWrapB">
+              <canvas id="phoneCanvasB" width="228" height="464" aria-label="Mô phỏng cấu hình B"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="delta-strip" aria-label="Chênh lệch B trừ A">
+          <div class="delta-item">
+            <span>Δ Vỏ (B−A)</span>
+            <strong id="deltaSkin" class="delta-val delta-neutral">0.0°C</strong>
+          </div>
+          <div class="delta-item">
+            <span>Δ SoC (B−A)</span>
+            <strong id="deltaSoc" class="delta-val delta-neutral">0°C</strong>
+          </div>
+          <div class="delta-item">
+            <span>Δ FPS (B−A)</span>
+            <strong id="deltaFps" class="delta-val delta-neutral">0 FPS</strong>
+          </div>
+          <div class="delta-item">
+            <span>Δ Công suất</span>
+            <strong id="deltaWatts" class="delta-val delta-neutral">0.0W</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-options" id="stageOptions">
+        <label><input type="checkbox" id="chkFlow" checked /> Luồng nhiệt động</label>
+        <label><input type="checkbox" id="chkVectors" checked /> Mũi tên hướng nhiệt</label>
+        <label><input type="checkbox" id="chkLabels" checked /> Nhãn linh kiện</label>
+      </div>
+      <p class="stage-options-hint" id="stageOptionsHint" hidden>
+        Các lớp mặt lưng tạm ẩn khi xem màn hình AMOLED phía trước.
+      </p>
+
+      <div class="probe-bar" id="probeBar">
+        <div class="probe-info">
+          <span aria-hidden="true">🎯</span>
+          <strong>Đầu dò nhiệt:</strong>
+          <span id="probeZone">Di chuột lên điện thoại để đo từng vị trí</span>
+          <small class="probe-hint" id="probeHint">Nhấp lên máy để ghim điểm đo (tối đa 3)</small>
+        </div>
+        <strong id="probeTemp" class="probe-temp">--.- °C</strong>
+      </div>
+
+      <div class="pinned-bar" id="pinnedProbesBar" hidden>
+        <div class="pinned-list" id="pinnedProbesList"></div>
+        <button type="button" id="btnClearPins" class="btn-subtle">Xóa ghim</button>
+      </div>
+
+      <div class="shutdown-actions" id="shutdownActions">
+        <button type="button" id="btnPowerOn" class="active">⚡ Khởi động lại (khi vỏ &le;48°C)</button>
+        <button type="button" id="btnForceCool" class="danger">❄️ Làm mát nhanh ngay</button>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: TELEMETRY, EFFECTS, EXPORT & LOG -->
+    <section class="telemetry-col" aria-label="Thông số và nhật ký mô phỏng">
+      <div class="card">
+        <div class="card-header">
+          <h2>Thông số Thời gian thực</h2>
+          <span id="simClock" class="sim-clock">00:00</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label" id="kpiSkinLabel">Nhiệt độ Vỏ (Đỉnh)</div>
+            <div class="kpi-value" id="kpiSkin">27.0°C</div>
+            <div class="kpi-sub">TB lưng: <span id="kpiAvg">27.0°C</span></div>
+            <div class="meter-bar" aria-hidden="true"><div class="meter-fill" id="barSkin"></div></div>
+          </div>
+
+          <div class="kpi">
+            <div class="kpi-label" id="kpiSocLabel">Nhiệt độ Chip SoC</div>
+            <div class="kpi-value" id="kpiSoc">29°C</div>
+            <div class="kpi-sub">Pin: <span id="kpiBatTemp">27.0°C</span></div>
+            <div class="meter-bar" aria-hidden="true"><div class="meter-fill" id="barSoc"></div></div>
+          </div>
+
+          <div class="kpi">
+            <div class="kpi-label" id="kpiFpsLabel">FPS Thực tế</div>
+            <div class="kpi-value" id="kpiFps">60</div>
+            <div class="kpi-sub">Frame time: <span id="kpiMs">16.7 ms</span></div>
+            <div class="meter-bar" aria-hidden="true"><div class="meter-fill" id="barFps"></div></div>
+          </div>
+
+          <div class="kpi">
+            <div class="kpi-label" id="kpiPerfLabel">Hiệu năng / Xung nhịp</div>
+            <div class="kpi-value" id="kpiPerf">100%</div>
+            <div class="kpi-sub" id="kpiClock">CPU 3.00GHz • GPU 818MHz</div>
+            <div class="meter-bar" aria-hidden="true"><div class="meter-fill" id="barPerf"></div></div>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="chartCanvas" width="330" height="195" aria-label="Biểu đồ nhiệt độ và FPS theo thời gian"></canvas>
+        </div>
+        <div class="chart-tooltip" id="chartTooltip" hidden></div>
+
+        <div class="chart-footer">
+          <div class="chart-legend" id="chartLegendSingle">
+            <span><i class="dot dot-skin" aria-hidden="true"></i>Nhiệt Vỏ (°C)</span>
+            <span><i class="dot dot-soc" aria-hidden="true"></i>SoC / 2 (°C)</span>
+            <span><i class="dot dot-fps" aria-hidden="true"></i>FPS</span>
+            <span><i class="dot dot-lim" aria-hidden="true"></i>Giới hạn</span>
+          </div>
+          <div class="chart-legend" id="chartLegendCompare" hidden>
+            <span><i class="dot dot-skin" aria-hidden="true"></i><span id="legendCompareA">A</span> (Vỏ)</span>
+            <span><i class="dot dot-soc" aria-hidden="true"></i><span id="legendCompareB">B</span> (Vỏ)</span>
+            <span><i class="dot dot-fps" aria-hidden="true"></i>A (FPS)</span>
+            <span><i class="dot dot-fps-b" aria-hidden="true"></i>B (FPS)</span>
+          </div>
+
+          <div class="export-actions">
+            <button type="button" id="btnExportCsv" class="btn-subtle">⬇ CSV</button>
+            <button type="button" id="btnExportJson" class="btn-subtle">⬇ JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Hiệu ứng Quá tải &amp; Bảo vệ</h2>
+        </div>
+        <ul class="effects-list">
+          <li class="effect-item" id="effThrottle">
+            <span>🔻 Bóp xung CPU/GPU (Throttling)</span>
+            <span class="pill" id="effThrottleVal">Bình thường</span>
+          </li>
+          <li class="effect-item" id="effHz">
+            <span>📺 Hạ tần số quét (LTPO)</span>
+            <span class="pill" id="effHzVal">120 Hz</span>
+          </li>
+          <li class="effect-item" id="effDim">
+            <span>🔅 Tự giảm độ sáng AMOLED</span>
+            <span class="pill" id="effDimVal">100% sáng</span>
+          </li>
+          <li class="effect-item" id="effStutter">
+            <span>⚡ Giật lag / Frame pacing</span>
+            <span class="pill" id="effStutterVal">Ổn định</span>
+          </li>
+          <li class="effect-item" id="effCharge">
+            <span>🔋 Ngắt sạc nhanh bảo vệ Pin</span>
+            <span class="pill" id="effChargeVal">Không sạc</span>
+          </li>
+          <li class="effect-item" id="effCritical">
+            <span>🚨 Cảnh báo quá nhiệt / Tắt nguồn</span>
+            <span class="pill" id="effCriticalVal">An toàn</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Nhật ký Sự kiện Hệ thống</h2>
+          <button type="button" id="btnClearLog" class="btn-subtle">Xóa log</button>
+        </div>
+        <div class="log-box" id="logBox" role="log" aria-label="Nhật ký sự kiện hệ thống" tabindex="0"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      Mô hình giáo dục mô phỏng phương trình khuếch tán nhiệt 2D trên lưới 24×48 (8 vùng linh kiện) cho Galaxy S22 Ultra.
+      Không dùng dữ liệu đo phòng lab Samsung chính thức.
+    </p>
+    <p class="footer-meta">Nhấn <kbd>?</kbd> để xem phím tắt • Mã nguồn mở giấy phép MIT</p>
+  </footer>
+
+  <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpDialogTitle" closedby="any">
+    <form method="dialog" class="dialog-content">
+      <div class="dialog-header">
+        <h2 id="helpDialogTitle">Phím tắt &amp; Hướng dẫn mô hình nhiệt</h2>
+        <button type="submit" value="close" class="btn-subtle" aria-label="Đóng hộp thoại">Đóng ✕</button>
+      </div>
+
+      <div class="dialog-body">
+        <h3>Phím tắt bàn phím</h3>
+        <table class="shortcuts-table">
+          <thead>
+            <tr>
+              <th scope="col">Phím</th>
+              <th scope="col">Tác vụ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><kbd>Space</kbd> / <kbd>P</kbd></td><td>Tạm dừng hoặc tiếp tục mô phỏng</td></tr>
+            <tr><td><kbd>R</kbd></td><td>Làm nguội về nhiệt độ phòng &amp; đặt lại</td></tr>
+            <tr><td><kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd></td><td>Chuyển góc nhìn FLIR / X-Ray / Màn hình AMOLED</td></tr>
+            <tr><td><kbd>C</kbd></td><td>Bật / tắt chế độ So sánh A/B</td></tr>
+            <tr><td><kbd>?</kbd></td><td>Mở hộp thoại hướng dẫn &amp; phím tắt</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Đóng hộp thoại này</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Điểm nổi bật của mô hình vật lý 2D</h3>
+        <ul class="guide-list">
+          <li><strong>Bố cục mặt lưng thực tế (8 vùng):</strong> Camera 108MP góc trên-trái, SoC góc trên-phải, Pin 5000mAh lệch trái bên dưới cụm cam, khe S-Pen cạnh dưới-phải và nút bấm bên cạnh trái.</li>
+          <li><strong>Buồng hơi Thép không gỉ 0.4mm + Gel-TIM/Nano-TIM:</strong> Dải buồng hơi chữ S/L nối từ lưng chip SoC vắt chéo xuống thân pin, mô phỏng truyền nhiệt 2 pha (bay hơi – ngưng tụ) kèm bão hòa hơi ở công suất cao và dẫn nhiệt trung bình điều hòa qua ranh giới vật liệu.</li>
+          <li><strong>Xếp lớp đa tầng (Stack-up):</strong> Tách mặt nạ lớp SoC, Buồng hơi và Pin để vùng pin dưới buồng hơi vẫn giữ nguyên nhiệt dung lớn và sinh nhiệt nội trở khi sạc/xả.</li>
+          <li><strong>LTPO &amp; Sò lạnh Peltier:</strong> Tự hạ <code>120Hz → 60Hz → 48Hz</code> theo ngưỡng nhiệt; ốp lưng dày giảm hiệu quả tiếp xúc sò lạnh còn ~35%.</li>
+        </ul>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="srAnnouncer" class="visually-hidden" aria-live="polite"></div>
+  <div id="srAlert" class="visually-hidden" role="alert"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
